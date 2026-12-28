@@ -11,6 +11,7 @@ bool print_output_to_serial = true; // prints verbose output to serial
 #include <ESPmDNS.h>
 #include <SPIFFS.h>
 #include <AsyncJson.h>
+#include <Preferences.h>
 #include "wifi_credentials.h"
 #include "LMP91000.h"
 #include "WebSocketsServer.h"
@@ -3793,6 +3794,150 @@ String process_setup_template(const String &variable)
   return "";
 }
 
+void populate_setup_settings(JsonObject values)
+{
+  values["sweep_param_lmpGain"] = sweep_param_lmpGain;
+  values["sweep_param_setToZero"] = sweep_param_setToZero;
+  values["sweep_param_startV_SWV"] = sweep_param_startV_SWV;
+  values["sweep_param_endV_SWV"] = sweep_param_endV_SWV;
+  values["sweep_param_pulseAmp_SWV"] = sweep_param_pulseAmp_SWV;
+  values["sweep_param_stepV_SWV"] = sweep_param_stepV_SWV;
+  values["sweep_param_freq_SWV"] = sweep_param_freq_SWV;
+  values["sweep_param_cycles_CV"] = sweep_param_cycles_CV;
+  values["sweep_param_startV_CV"] = sweep_param_startV_CV;
+  values["sweep_param_endV_CV"] = sweep_param_endV_CV;
+  values["sweep_param_vertex1_CV"] = sweep_param_vertex1_CV;
+  values["sweep_param_vertex2_CV"] = sweep_param_vertex2_CV;
+  values["sweep_param_stepV_CV"] = sweep_param_stepV_CV;
+  values["sweep_param_rate_CV"] = sweep_param_rate_CV;
+  values["sweep_param_startV_IV"] = sweep_param_startV_IV;
+  values["sweep_param_endV_IV"] = sweep_param_endV_IV;
+  values["sweep_param_delayTime_ms_IV"] = sweep_param_delayTime_ms_IV;
+  values["sweep_param_numPoints_IV"] = sweep_param_numPoints_IV;
+  values["sweep_param_biasV_noisetest"] = sweep_param_biasV_noisetest;
+  values["sweep_param_numPoints_noisetest"] = sweep_param_numPoints_noisetest;
+  values["sweep_param_delayTime_ms_noisetest"] = sweep_param_delayTime_ms_noisetest;
+  values["sweep_param_startV_NPV"] = sweep_param_startV_NPV;
+  values["sweep_param_pulseAmp_NPV"] = sweep_param_pulseAmp_NPV;
+  values["sweep_param_width_NPV"] = sweep_param_width_NPV;
+  values["sweep_param_endV_NPV"] = sweep_param_endV_NPV;
+  values["sweep_param_period_NPV"] = sweep_param_period_NPV;
+  values["sweep_param_quietTime_NPV"] = sweep_param_quietTime_NPV;
+  values["sweep_param_startV_DPV"] = sweep_param_startV_DPV;
+  values["sweep_param_pulseAmp_DPV"] = sweep_param_pulseAmp_DPV;
+  values["sweep_param_pulseStep_DPV"] = sweep_param_pulseStep_DPV;
+  values["sweep_param_width_DPV"] = sweep_param_width_DPV;
+  values["sweep_param_endV_DPV"] = sweep_param_endV_DPV;
+  values["sweep_param_period_DPV"] = sweep_param_period_DPV;
+  values["sweep_param_quietTime_DPV"] = sweep_param_quietTime_DPV;
+  values["sweep_param_delayTime_ms_CAL"] = sweep_param_delayTime_ms_CAL;
+  values["sweep_param_pre_stepV_CA"] = sweep_param_pre_stepV_CA;
+  values["sweep_param_quietTime_CA"] = sweep_param_quietTime_CA;
+  values["sweep_param_V1_CA"] = sweep_param_V1_CA;
+  values["sweep_param_t1_CA"] = sweep_param_t1_CA;
+  values["sweep_param_V2_CA"] = sweep_param_V2_CA;
+  values["sweep_param_t2_CA"] = sweep_param_t2_CA;
+  values["sweep_param_samples_CA"] = sweep_param_samples_CA;
+}
+
+bool load_setup_settings()
+{
+  Preferences preferences;
+  if (!preferences.begin("nanostat", true))
+  {
+    Serial.println("Unable to open setup settings in NVS");
+    return false;
+  }
+
+  if (!preferences.isKey("setup"))
+  {
+    preferences.end();
+    return true;
+  }
+
+  String serialized = preferences.getString("setup", "");
+  preferences.end();
+
+  StaticJsonDocument<2048> settings;
+  DeserializationError error = deserializeJson(settings, serialized);
+  if (error)
+  {
+    Serial.print("Unable to read saved setup settings: ");
+    Serial.println(error.c_str());
+    return false;
+  }
+
+  JsonObjectConst values = settings.as<JsonObjectConst>();
+  sweep_param_lmpGain = values["sweep_param_lmpGain"] | sweep_param_lmpGain;
+  sweep_param_setToZero = values["sweep_param_setToZero"] | sweep_param_setToZero;
+  sweep_param_startV_SWV = values["sweep_param_startV_SWV"] | sweep_param_startV_SWV;
+  sweep_param_endV_SWV = values["sweep_param_endV_SWV"] | sweep_param_endV_SWV;
+  sweep_param_pulseAmp_SWV = values["sweep_param_pulseAmp_SWV"] | sweep_param_pulseAmp_SWV;
+  sweep_param_stepV_SWV = values["sweep_param_stepV_SWV"] | sweep_param_stepV_SWV;
+  sweep_param_freq_SWV = values["sweep_param_freq_SWV"] | sweep_param_freq_SWV;
+  sweep_param_cycles_CV = values["sweep_param_cycles_CV"] | sweep_param_cycles_CV;
+  sweep_param_startV_CV = values["sweep_param_startV_CV"] | sweep_param_startV_CV;
+  sweep_param_endV_CV = values["sweep_param_endV_CV"] | sweep_param_endV_CV;
+  sweep_param_vertex1_CV = values["sweep_param_vertex1_CV"] | sweep_param_vertex1_CV;
+  sweep_param_vertex2_CV = values["sweep_param_vertex2_CV"] | sweep_param_vertex2_CV;
+  sweep_param_stepV_CV = values["sweep_param_stepV_CV"] | sweep_param_stepV_CV;
+  sweep_param_rate_CV = values["sweep_param_rate_CV"] | sweep_param_rate_CV;
+  sweep_param_startV_IV = values["sweep_param_startV_IV"] | sweep_param_startV_IV;
+  sweep_param_endV_IV = values["sweep_param_endV_IV"] | sweep_param_endV_IV;
+  sweep_param_delayTime_ms_IV = values["sweep_param_delayTime_ms_IV"] | sweep_param_delayTime_ms_IV;
+  sweep_param_numPoints_IV = values["sweep_param_numPoints_IV"] | sweep_param_numPoints_IV;
+  sweep_param_biasV_noisetest = values["sweep_param_biasV_noisetest"] | sweep_param_biasV_noisetest;
+  sweep_param_numPoints_noisetest = values["sweep_param_numPoints_noisetest"] | sweep_param_numPoints_noisetest;
+  sweep_param_delayTime_ms_noisetest = values["sweep_param_delayTime_ms_noisetest"] | sweep_param_delayTime_ms_noisetest;
+  sweep_param_startV_NPV = values["sweep_param_startV_NPV"] | sweep_param_startV_NPV;
+  sweep_param_pulseAmp_NPV = values["sweep_param_pulseAmp_NPV"] | sweep_param_pulseAmp_NPV;
+  sweep_param_width_NPV = values["sweep_param_width_NPV"] | sweep_param_width_NPV;
+  sweep_param_endV_NPV = values["sweep_param_endV_NPV"] | sweep_param_endV_NPV;
+  sweep_param_period_NPV = values["sweep_param_period_NPV"] | sweep_param_period_NPV;
+  sweep_param_quietTime_NPV = values["sweep_param_quietTime_NPV"] | sweep_param_quietTime_NPV;
+  sweep_param_startV_DPV = values["sweep_param_startV_DPV"] | sweep_param_startV_DPV;
+  sweep_param_pulseAmp_DPV = values["sweep_param_pulseAmp_DPV"] | sweep_param_pulseAmp_DPV;
+  sweep_param_pulseStep_DPV = values["sweep_param_pulseStep_DPV"] | sweep_param_pulseStep_DPV;
+  sweep_param_width_DPV = values["sweep_param_width_DPV"] | sweep_param_width_DPV;
+  sweep_param_endV_DPV = values["sweep_param_endV_DPV"] | sweep_param_endV_DPV;
+  sweep_param_period_DPV = values["sweep_param_period_DPV"] | sweep_param_period_DPV;
+  sweep_param_quietTime_DPV = values["sweep_param_quietTime_DPV"] | sweep_param_quietTime_DPV;
+  sweep_param_delayTime_ms_CAL = values["sweep_param_delayTime_ms_CAL"] | sweep_param_delayTime_ms_CAL;
+  sweep_param_pre_stepV_CA = values["sweep_param_pre_stepV_CA"] | sweep_param_pre_stepV_CA;
+  sweep_param_quietTime_CA = values["sweep_param_quietTime_CA"] | sweep_param_quietTime_CA;
+  sweep_param_V1_CA = values["sweep_param_V1_CA"] | sweep_param_V1_CA;
+  sweep_param_t1_CA = values["sweep_param_t1_CA"] | sweep_param_t1_CA;
+  sweep_param_V2_CA = values["sweep_param_V2_CA"] | sweep_param_V2_CA;
+  sweep_param_t2_CA = values["sweep_param_t2_CA"] | sweep_param_t2_CA;
+  sweep_param_samples_CA = values["sweep_param_samples_CA"] | sweep_param_samples_CA;
+  return true;
+}
+
+bool save_setup_settings()
+{
+  StaticJsonDocument<2048> settings;
+  populate_setup_settings(settings.to<JsonObject>());
+
+  String serialized;
+  serializeJson(settings, serialized);
+
+  Preferences preferences;
+  if (!preferences.begin("nanostat", false))
+  {
+    Serial.println("Unable to open setup settings in NVS for writing");
+    return false;
+  }
+
+  size_t bytesWritten = preferences.putString("setup", serialized);
+  preferences.end();
+  if (bytesWritten == 0)
+  {
+    Serial.println("Unable to save setup settings in NVS");
+    return false;
+  }
+  return true;
+}
+
 void configureserver()
 // configures server
 {
@@ -3975,49 +4120,7 @@ void configureserver()
   server.on("/setup-values.json", HTTP_GET, [](AsyncWebServerRequest *request)
             {
               StaticJsonDocument<2048> settings;
-              JsonObject values = settings.to<JsonObject>();
-              values["sweep_param_lmpGain"] = sweep_param_lmpGain;
-              values["sweep_param_setToZero"] = sweep_param_setToZero;
-              values["sweep_param_startV_SWV"] = sweep_param_startV_SWV;
-              values["sweep_param_endV_SWV"] = sweep_param_endV_SWV;
-              values["sweep_param_pulseAmp_SWV"] = sweep_param_pulseAmp_SWV;
-              values["sweep_param_stepV_SWV"] = sweep_param_stepV_SWV;
-              values["sweep_param_freq_SWV"] = sweep_param_freq_SWV;
-              values["sweep_param_cycles_CV"] = sweep_param_cycles_CV;
-              values["sweep_param_startV_CV"] = sweep_param_startV_CV;
-              values["sweep_param_endV_CV"] = sweep_param_endV_CV;
-              values["sweep_param_vertex1_CV"] = sweep_param_vertex1_CV;
-              values["sweep_param_vertex2_CV"] = sweep_param_vertex2_CV;
-              values["sweep_param_stepV_CV"] = sweep_param_stepV_CV;
-              values["sweep_param_rate_CV"] = sweep_param_rate_CV;
-              values["sweep_param_startV_IV"] = sweep_param_startV_IV;
-              values["sweep_param_endV_IV"] = sweep_param_endV_IV;
-              values["sweep_param_delayTime_ms_IV"] = sweep_param_delayTime_ms_IV;
-              values["sweep_param_numPoints_IV"] = sweep_param_numPoints_IV;
-              values["sweep_param_biasV_noisetest"] = sweep_param_biasV_noisetest;
-              values["sweep_param_numPoints_noisetest"] = sweep_param_numPoints_noisetest;
-              values["sweep_param_delayTime_ms_noisetest"] = sweep_param_delayTime_ms_noisetest;
-              values["sweep_param_startV_NPV"] = sweep_param_startV_NPV;
-              values["sweep_param_pulseAmp_NPV"] = sweep_param_pulseAmp_NPV;
-              values["sweep_param_width_NPV"] = sweep_param_width_NPV;
-              values["sweep_param_endV_NPV"] = sweep_param_endV_NPV;
-              values["sweep_param_period_NPV"] = sweep_param_period_NPV;
-              values["sweep_param_quietTime_NPV"] = sweep_param_quietTime_NPV;
-              values["sweep_param_startV_DPV"] = sweep_param_startV_DPV;
-              values["sweep_param_pulseAmp_DPV"] = sweep_param_pulseAmp_DPV;
-              values["sweep_param_pulseStep_DPV"] = sweep_param_pulseStep_DPV;
-              values["sweep_param_width_DPV"] = sweep_param_width_DPV;
-              values["sweep_param_endV_DPV"] = sweep_param_endV_DPV;
-              values["sweep_param_period_DPV"] = sweep_param_period_DPV;
-              values["sweep_param_quietTime_DPV"] = sweep_param_quietTime_DPV;
-              values["sweep_param_delayTime_ms_CAL"] = sweep_param_delayTime_ms_CAL;
-              values["sweep_param_pre_stepV_CA"] = sweep_param_pre_stepV_CA;
-              values["sweep_param_quietTime_CA"] = sweep_param_quietTime_CA;
-              values["sweep_param_V1_CA"] = sweep_param_V1_CA;
-              values["sweep_param_t1_CA"] = sweep_param_t1_CA;
-              values["sweep_param_V2_CA"] = sweep_param_V2_CA;
-              values["sweep_param_t2_CA"] = sweep_param_t2_CA;
-              values["sweep_param_samples_CA"] = sweep_param_samples_CA;
+              populate_setup_settings(settings.to<JsonObject>());
 
               String response;
               serializeJson(settings, response);
@@ -4078,6 +4181,12 @@ void configureserver()
                   //Serial.printf("POST[%s]: %s\n", p->name().c_str(), p->value().c_str());
                   set_sweep_parameters_from_form_input(p->name().c_str(), p->value().c_str());
                 }
+              }
+
+              if (!save_setup_settings())
+              {
+                request->send(500, "text/plain", "Unable to save setup settings");
+                return;
               }
 
               //**********************************************
@@ -4195,6 +4304,8 @@ void setup()
 
   // initialize ADC:
   analogReadResolution(12);
+
+  load_setup_settings();
 
   //############################### ENABLE THE POTENTIOSTAT #######################################
   pStat.setMENB(MENB);
