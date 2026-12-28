@@ -1045,7 +1045,7 @@ void handleGetSavSecreteJson(AsyncWebServerRequest *request)
   int params = request->params();
   for (int i = 0; i < params; i++)
   {
-    AsyncWebParameter *p = request->getParam(i);
+    const AsyncWebParameter *p = request->getParam(i);
     if (p->isPost())
     {
       Serial.print(i);
@@ -1169,7 +1169,7 @@ void handleGetSavSecreteJsonNoReboot(AsyncWebServerRequest *request)
   int params = request->params();
   for (int i = 0; i < params; i++)
   {
-    AsyncWebParameter *p = request->getParam(i);
+    const AsyncWebParameter *p = request->getParam(i);
     if (p->isPost())
     {
       Serial.print(i);
@@ -1288,7 +1288,7 @@ void handleFileList(AsyncWebServerRequest *request)
     return;
   }
 
-  AsyncWebParameter *p = request->getParam("dir");
+  const AsyncWebParameter *p = request->getParam("dir");
   String path = p->value().c_str();
   Serial.println("handleFileList: " + path);
   String output = "[";
@@ -3491,6 +3491,11 @@ void set_sweep_parameters_from_form_input(String form_id, String form_value)
     sweep_param_biasV_noisetest = form_value.toInt();
   }
 
+  else if (form_id == "sweep_param_numPoints_noisetest")
+  {
+    sweep_param_numPoints_noisetest = form_value.toInt();
+  }
+
   else if (form_id == "sweep_param_delayTime_ms_noisetest")
   {
     sweep_param_delayTime_ms_noisetest = form_value.toInt();
@@ -3550,7 +3555,7 @@ void handleFileDelete(AsyncWebServerRequest *request)
   {
     return request->send(500, "text/plain", "BAD ARGS");
   }
-  AsyncWebParameter *p = request->getParam(0);
+  const AsyncWebParameter *p = request->getParam(0);
   String path = p->value();
   Serial.println("handleFileDelete: " + path);
   if (path == "/")
@@ -3733,6 +3738,61 @@ void onWebSocketEvent(uint8_t num,
 //   //  m_websocketserver.sendTXT(0, String &payload);
 // }
 
+String process_setup_template(const String &variable)
+{
+  if (variable == "TIA_GAIN_7") return sweep_param_lmpGain == 7 ? "selected" : "";
+  if (variable == "TIA_GAIN_6") return sweep_param_lmpGain == 6 ? "selected" : "";
+  if (variable == "TIA_GAIN_5") return sweep_param_lmpGain == 5 ? "selected" : "";
+  if (variable == "TIA_GAIN_4") return sweep_param_lmpGain == 4 ? "selected" : "";
+  if (variable == "TIA_GAIN_3") return sweep_param_lmpGain == 3 ? "selected" : "";
+  if (variable == "TIA_GAIN_2") return sweep_param_lmpGain == 2 ? "selected" : "";
+  if (variable == "TIA_GAIN_1") return sweep_param_lmpGain == 1 ? "selected" : "";
+  if (variable == "TIA_GAIN_0") return sweep_param_lmpGain == 0 ? "selected" : "";
+  if (variable == "SET_TO_ZERO_TRUE") return sweep_param_setToZero ? "checked" : "";
+  if (variable == "SET_TO_ZERO_FALSE") return sweep_param_setToZero ? "" : "checked";
+  if (variable == "sweep_param_startV_SWV") return String(sweep_param_startV_SWV);
+  if (variable == "sweep_param_endV_SWV") return String(sweep_param_endV_SWV);
+  if (variable == "sweep_param_pulseAmp_SWV") return String(sweep_param_pulseAmp_SWV);
+  if (variable == "sweep_param_stepV_SWV") return String(sweep_param_stepV_SWV);
+  if (variable == "sweep_param_freq_SWV") return String(sweep_param_freq_SWV);
+  if (variable == "sweep_param_cycles_CV") return String(sweep_param_cycles_CV);
+  if (variable == "sweep_param_startV_CV") return String(sweep_param_startV_CV);
+  if (variable == "sweep_param_endV_CV") return String(sweep_param_endV_CV);
+  if (variable == "sweep_param_vertex1_CV") return String(sweep_param_vertex1_CV);
+  if (variable == "sweep_param_vertex2_CV") return String(sweep_param_vertex2_CV);
+  if (variable == "sweep_param_stepV_CV") return String(sweep_param_stepV_CV);
+  if (variable == "sweep_param_rate_CV") return String(sweep_param_rate_CV);
+  if (variable == "sweep_param_startV_IV") return String(sweep_param_startV_IV);
+  if (variable == "sweep_param_endV_IV") return String(sweep_param_endV_IV);
+  if (variable == "sweep_param_delayTime_ms_IV") return String(sweep_param_delayTime_ms_IV);
+  if (variable == "sweep_param_numPoints_IV") return String(sweep_param_numPoints_IV);
+  if (variable == "sweep_param_biasV_noisetest") return String(sweep_param_biasV_noisetest);
+  if (variable == "sweep_param_numPoints_noisetest") return String(sweep_param_numPoints_noisetest);
+  if (variable == "NOISE_DELAY") return String(sweep_param_delayTime_ms_noisetest);
+  if (variable == "sweep_param_startV_NPV") return String(sweep_param_startV_NPV);
+  if (variable == "sweep_param_pulseAmp_NPV") return String(sweep_param_pulseAmp_NPV);
+  if (variable == "sweep_param_width_NPV") return String(sweep_param_width_NPV);
+  if (variable == "sweep_param_endV_NPV") return String(sweep_param_endV_NPV);
+  if (variable == "sweep_param_period_NPV") return String(sweep_param_period_NPV);
+  if (variable == "sweep_param_quietTime_NPV") return String(sweep_param_quietTime_NPV);
+  if (variable == "sweep_param_startV_DPV") return String(sweep_param_startV_DPV);
+  if (variable == "sweep_param_pulseAmp_DPV") return String(sweep_param_pulseAmp_DPV);
+  if (variable == "sweep_param_pulseStep_DPV") return String(sweep_param_pulseStep_DPV);
+  if (variable == "sweep_param_width_DPV") return String(sweep_param_width_DPV);
+  if (variable == "sweep_param_endV_DPV") return String(sweep_param_endV_DPV);
+  if (variable == "sweep_param_period_DPV") return String(sweep_param_period_DPV);
+  if (variable == "sweep_param_quietTime_DPV") return String(sweep_param_quietTime_DPV);
+  if (variable == "sweep_param_delayTime_ms_CAL") return String(sweep_param_delayTime_ms_CAL);
+  if (variable == "sweep_param_pre_stepV_CA") return String(sweep_param_pre_stepV_CA);
+  if (variable == "sweep_param_quietTime_CA") return String(sweep_param_quietTime_CA);
+  if (variable == "sweep_param_V1_CA") return String(sweep_param_V1_CA);
+  if (variable == "sweep_param_t1_CA") return String(sweep_param_t1_CA);
+  if (variable == "sweep_param_V2_CA") return String(sweep_param_V2_CA);
+  if (variable == "sweep_param_t2_CA") return String(sweep_param_t2_CA);
+  if (variable == "sweep_param_samples_CA") return String(sweep_param_samples_CA);
+  return "";
+}
+
 void configureserver()
 // configures server
 {
@@ -3899,6 +3959,71 @@ void configureserver()
                                                       request10->send(200, "OK");
                                                     }));
 
+  server.on("/setup.html", HTTP_GET, [](AsyncWebServerRequest *request)
+            {
+              AsyncWebServerResponse *response = request->beginResponse(
+                  SPIFFS, "/setup.html", "text/html", false, process_setup_template);
+              if (response == nullptr)
+              {
+                request->send(500, "text/plain", "Unable to load setup page");
+                return;
+              }
+              response->addHeader("Cache-Control", "no-store");
+              request->send(response);
+            });
+
+  server.on("/setup-values.json", HTTP_GET, [](AsyncWebServerRequest *request)
+            {
+              StaticJsonDocument<2048> settings;
+              JsonObject values = settings.to<JsonObject>();
+              values["sweep_param_lmpGain"] = sweep_param_lmpGain;
+              values["sweep_param_setToZero"] = sweep_param_setToZero;
+              values["sweep_param_startV_SWV"] = sweep_param_startV_SWV;
+              values["sweep_param_endV_SWV"] = sweep_param_endV_SWV;
+              values["sweep_param_pulseAmp_SWV"] = sweep_param_pulseAmp_SWV;
+              values["sweep_param_stepV_SWV"] = sweep_param_stepV_SWV;
+              values["sweep_param_freq_SWV"] = sweep_param_freq_SWV;
+              values["sweep_param_cycles_CV"] = sweep_param_cycles_CV;
+              values["sweep_param_startV_CV"] = sweep_param_startV_CV;
+              values["sweep_param_endV_CV"] = sweep_param_endV_CV;
+              values["sweep_param_vertex1_CV"] = sweep_param_vertex1_CV;
+              values["sweep_param_vertex2_CV"] = sweep_param_vertex2_CV;
+              values["sweep_param_stepV_CV"] = sweep_param_stepV_CV;
+              values["sweep_param_rate_CV"] = sweep_param_rate_CV;
+              values["sweep_param_startV_IV"] = sweep_param_startV_IV;
+              values["sweep_param_endV_IV"] = sweep_param_endV_IV;
+              values["sweep_param_delayTime_ms_IV"] = sweep_param_delayTime_ms_IV;
+              values["sweep_param_numPoints_IV"] = sweep_param_numPoints_IV;
+              values["sweep_param_biasV_noisetest"] = sweep_param_biasV_noisetest;
+              values["sweep_param_numPoints_noisetest"] = sweep_param_numPoints_noisetest;
+              values["sweep_param_delayTime_ms_noisetest"] = sweep_param_delayTime_ms_noisetest;
+              values["sweep_param_startV_NPV"] = sweep_param_startV_NPV;
+              values["sweep_param_pulseAmp_NPV"] = sweep_param_pulseAmp_NPV;
+              values["sweep_param_width_NPV"] = sweep_param_width_NPV;
+              values["sweep_param_endV_NPV"] = sweep_param_endV_NPV;
+              values["sweep_param_period_NPV"] = sweep_param_period_NPV;
+              values["sweep_param_quietTime_NPV"] = sweep_param_quietTime_NPV;
+              values["sweep_param_startV_DPV"] = sweep_param_startV_DPV;
+              values["sweep_param_pulseAmp_DPV"] = sweep_param_pulseAmp_DPV;
+              values["sweep_param_pulseStep_DPV"] = sweep_param_pulseStep_DPV;
+              values["sweep_param_width_DPV"] = sweep_param_width_DPV;
+              values["sweep_param_endV_DPV"] = sweep_param_endV_DPV;
+              values["sweep_param_period_DPV"] = sweep_param_period_DPV;
+              values["sweep_param_quietTime_DPV"] = sweep_param_quietTime_DPV;
+              values["sweep_param_delayTime_ms_CAL"] = sweep_param_delayTime_ms_CAL;
+              values["sweep_param_pre_stepV_CA"] = sweep_param_pre_stepV_CA;
+              values["sweep_param_quietTime_CA"] = sweep_param_quietTime_CA;
+              values["sweep_param_V1_CA"] = sweep_param_V1_CA;
+              values["sweep_param_t1_CA"] = sweep_param_t1_CA;
+              values["sweep_param_V2_CA"] = sweep_param_V2_CA;
+              values["sweep_param_t2_CA"] = sweep_param_t2_CA;
+              values["sweep_param_samples_CA"] = sweep_param_samples_CA;
+
+              String response;
+              serializeJson(settings, response);
+              request->send(200, "application/json", response);
+            });
+
   server.serveStatic("/", SPIFFS, "/").setDefaultFile("index.html");
 
   server.on("/downloadfile", HTTP_GET, [](AsyncWebServerRequest *request)
@@ -3937,7 +4062,7 @@ void configureserver()
               int params = request->params();
               for (int i = 0; i < params; i++)
               {
-                AsyncWebParameter *p = request->getParam(i);
+                const AsyncWebParameter *p = request->getParam(i);
                 if (p->isPost())
                 {
                   Serial.print(i);
