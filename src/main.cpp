@@ -57,6 +57,40 @@ enum Sweep_Mode_Type
 };
 Sweep_Mode_Type Sweep_Mode = dormant;
 
+Sweep_Mode_Type last_logged_sweep_mode = dormant;
+unsigned long last_loop_activity_log_ms = 0;
+
+const char *sweepModeName(Sweep_Mode_Type mode)
+{
+  switch (mode)
+  {
+  case dormant:
+    return "dormant";
+  case NPV:
+    return "NPV";
+  case DPV:
+    return "DPV";
+  case CV:
+    return "CV";
+  case SQV:
+    return "SQV";
+  case CA:
+    return "CA";
+  case IV:
+    return "IV";
+  case CAL:
+    return "CAL";
+  case DCBIAS:
+    return "DCBIAS";
+  case CTLPANEL:
+    return "CTLPANEL";
+  case MISC_MODE:
+    return "MISC_MODE";
+  default:
+    return "unknown";
+  }
+}
+
 // Sweep parameters (to be set by user through HTML form posts but defaults on initialization)
 // (Initialized to their default values)
 // General sweep parameters:
@@ -232,26 +266,17 @@ int cell_voltage_control_panel = 100;
 boolean connectAttempt(String ssid, String password)
 {
   boolean isWiFiConnected = false;
-  // set mode
-  WiFi.mode(WIFI_STA);
-  // if no SSID is passed we attempt last connected wifi (from WIFI object)
   if (ssid == "")
   {
-    if (WiFi.status() != WL_CONNECTED)
-    {
-      WiFi.begin();
-    }
+    Serial.println("WiFi stage: empty SSID, skipping begin");
+    return false;
   }
-  else
-  {
-    int ssidSize = ssid.length() + 1;
-    int passwordSize = password.length() + 1;
-    char ssidArray[ssidSize];
-    char passwordArray[passwordSize];
-    ssid.toCharArray(ssidArray, ssidSize);
-    password.toCharArray(passwordArray, passwordSize);
-    WiFi.begin(ssidArray, passwordArray);
-  } //end if
+  Serial.println("WiFi stage: setting station mode");
+  WiFi.mode(WIFI_STA);
+  Serial.println("WiFi stage: station mode set");
+  Serial.println("WiFi stage: beginning named WiFi");
+  WiFi.begin(ssid.c_str(), password.c_str());
+  Serial.println("WiFi stage: named WiFi begin returned");
 
   if (ssid == "")
   {
@@ -570,6 +595,28 @@ inline uint16_t convertDACVoutToDACVal(uint16_t dacVout)
   return dacVout * ((float)dacResolution / opVolt);
 }
 
+void runStartupHardwareTest()
+{
+  Serial.println("Hardware test: I2C / DAC / ADC");
+
+  // 1. I2C-Verbindung zum LMP91000 (Adresse 0x48) pruefen
+  Wire.beginTransmission(0x48);
+  byte i2c_error = Wire.endTransmission();
+  if (i2c_error == 0)
+  {
+    Serial.println("I2C TEST: LMP91000 unter 0x48 gefunden!");
+  }
+  else
+  {
+    Serial.printf("I2C TEST FEHLER (Code %d): LMP91000 antwortet NICHT!\n", i2c_error);
+  }
+
+  // 2. Kurzer Selbsttest fuer DAC (GPIO 25) & ADC (GPIO 35)
+  dacWrite(25, 200); // ~2.58V ausgeben
+  delay(50);
+  Serial.printf("ADC TEST an GPIO 35 (bei DAC=200): %d\n", analogRead(35));
+}
+
 inline float analog_read_avg(int num_points, int pin_num)
 {
   // Reads adc at pin_num for num_points and returns average.
@@ -581,6 +628,96 @@ inline float analog_read_avg(int num_points, int pin_num)
   }
 
   return analogRead_result / num_points;
+}
+
+bool readLMP91000Register(uint8_t reg, uint8_t &value)
+{
+  pStat.enable();
+  Wire.beginTransmission(LMP91000_I2C_ADDRESS);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0)
+    return false;
+
+  if (Wire.requestFrom(LMP91000_I2C_ADDRESS, (uint8_t)1) != 1)
+    return false;
+
+  value = Wire.read();
+  return true;
+}
+
+bool checkLMP91000I2C(const char *stage, bool verifyInitializedSettings)
+{
+  Serial.print("I2C check ");
+  Serial.print(stage);
+  Serial.println(":");
+
+  pStat.enable();
+  Wire.beginTransmission(LMP91000_I2C_ADDRESS);
+  uint8_t address_error = Wire.endTransmission();
+  if (address_error != 0)
+  {
+    Serial.print("I2C check FAIL: address 0x48 not acknowledged (Wire error ");
+    Serial.print(address_error);
+    Serial.println(")");
+    return false;
+  }
+  Serial.println("I2C check: address 0x48 acknowledged");
+
+  uint8_t status = 0;
+  bool status_read = readLMP91000Register(LMP91000_STATUS_REG, status);
+  Serial.print("I2C check: STATUS=0x");
+  if (status_read)
+    Serial.print(status, HEX);
+  else
+    Serial.print("READ_ERROR");
+  Serial.println();
+
+  uint8_t lock = 0;
+  uint8_t tia_cn = 0;
+  uint8_t ref_cn = 0;
+  uint8_t mode_cn = 0;
+  bool lock_read = readLMP91000Register(LMP91000_LOCK_REG, lock);
+  bool tia_cn_read = readLMP91000Register(LMP91000_TIACN_REG, tia_cn);
+  bool ref_cn_read = readLMP91000Register(LMP91000_REFCN_REG, ref_cn);
+  bool mode_cn_read = readLMP91000Register(LMP91000_MODECN_REG, mode_cn);
+
+  Serial.print("I2C check: LOCK=0x");
+  Serial.print(lock_read ? lock : 0xFF, HEX);
+  Serial.print(lock_read ? "" : " (READ_ERROR)");
+  Serial.println();
+  Serial.print("I2C check: TIACN=0x");
+  Serial.print(tia_cn_read ? tia_cn : 0xFF, HEX);
+  Serial.print(tia_cn_read ? "" : " (READ_ERROR)");
+  Serial.println();
+  Serial.print("I2C check: REFCN=0x");
+  Serial.print(ref_cn_read ? ref_cn : 0xFF, HEX);
+  Serial.print(ref_cn_read ? "" : " (READ_ERROR)");
+  Serial.println();
+  Serial.print("I2C check: MODECN=0x");
+  Serial.print(mode_cn_read ? mode_cn : 0xFF, HEX);
+  Serial.print(mode_cn_read ? "" : " (READ_ERROR)");
+  Serial.println();
+
+  bool pass = status_read && status == LMP91000_READY &&
+              lock_read && tia_cn_read && ref_cn_read && mode_cn_read;
+
+  if (verifyInitializedSettings)
+  {
+    bool settings_match = lock == LMP91000_WRITE_UNLOCK &&
+                          tia_cn == 0x00 &&
+                          ref_cn == 0xB0 &&
+                          mode_cn == 0x03;
+    pass = pass && settings_match;
+    if (!settings_match)
+      Serial.println("I2C check FAIL: initialized register values do not match expected values");
+  }
+
+  if (pass)
+    Serial.println("I2C check PASS");
+  else
+    Serial.println("I2C check FAIL");
+
+  return pass;
 }
 
 inline void setVoltage(int16_t voltage)
@@ -1003,7 +1140,6 @@ void setUpAPService()
 
   // DNSServer dnsServer;
   // dnsServer.reset(new DNSServer());
-  WiFi.mode(WIFI_AP);
   // WiFi.softAPConfig(IPAddress(172, 217, 28, 1), IPAddress(172, 217, 28, 1), IPAddress(255, 255, 255, 0));
   WiFi.softAP("NanoStatAP");
   delay(500);
@@ -4290,12 +4426,12 @@ void configureserver()
 
 void setup()
 {
-  WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0); //disable   detector
+  // WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0); // Brownout detector disabled
   // blinky pin for diagnostic:
   pinMode(LEDPIN, OUTPUT);
 
   // Start serial interface:
-  Wire.begin(); // uses default microcontroller pins
+  Wire.begin(22, 21); // probe: SDA=GPIO 22, SCL=GPIO 21
   Serial.begin(115200);
   while (!Serial)
     ;
@@ -4303,23 +4439,36 @@ void setup()
   Serial.println("Welcome to NanoStat, Firmware Rev. 1.0!");
 
   // initialize ADC:
+  Serial.println("Setup stage: ADC resolution");
   analogReadResolution(12);
 
+  Serial.println("Setup stage: loading saved settings");
   load_setup_settings();
+  Serial.println("Setup stage: saved settings loaded");
 
   //############################### ENABLE THE POTENTIOSTAT #######################################
+  Serial.println("Setup stage: configuring LMP MENB");
   pStat.setMENB(MENB);
   delay(50);
+  runStartupHardwareTest();
+  Serial.println("Setup stage: checking LMP I2C");
+  checkLMP91000I2C("before initialization", false);
+  Serial.println("Setup stage: putting LMP in standby");
   pStat.standby();
   delay(50);
+  Serial.println("Setup stage: initializing LMP");
   initLMP(0); // Initializes the LMP91000 to the appropriate settings
+  checkLMP91000I2C("after initialization", true);
+  Serial.println("Setup stage: LMP initialized");
 
   //############################### SPIFFS STARTUP #######################################
+  Serial.println("Setup stage: mounting SPIFFS");
   if (!SPIFFS.begin(true))
   {
     Serial.println("An Error has occurred while mounting SPIFFS");
     return;
   }
+  Serial.println("Setup stage: SPIFFS mounted");
 
   //############################# STATIC WIFI #####################################
 
@@ -4339,24 +4488,14 @@ void setup()
   // Used this repo as a basis for ideas. https://github.com/oferzv/wifiTool
 
   bool m_autoconnected_attempt_succeeded = false;
-  m_autoconnected_attempt_succeeded = connectAttempt("", ""); // uses SSID/PWD stored in ESP32 secret memory.....
-  // Serial.print("m_autoconnected_attempt_succeeded = ");
-  // Serial.println(m_autoconnected_attempt_succeeded);
+  Serial.println("Setup stage: reading WiFi credentials file");
+  String m_filenametopass = "/credentials.JSON";
+  m_autoconnected_attempt_succeeded = readSSIDPWDfile(m_filenametopass);
   if (!m_autoconnected_attempt_succeeded)
   {
-    // try SSID/PWD from file...
-    Serial.println("Failed to connect.");
-    String m_filenametopass = "/credentials.JSON";
-    m_autoconnected_attempt_succeeded = readSSIDPWDfile(m_filenametopass);
-  }
-  if (!m_autoconnected_attempt_succeeded)
-  {
-    // start AP server
-    // Serial.println("connect failed, starting AP server");
+    Serial.println("Failed to connect. Starting AP configuration portal.");
     setUpAPService();
     runWifiPortal();
-
-    // MDNS.begin("nanostat"); // see https://randomnerdtutorials.com/esp32-access-point-ap-web-server/
   }
 
   // connectAttempt(SSID,PASSWORD); // uses SSID/PWD stored in ESP32 secret memory.....
@@ -4398,11 +4537,27 @@ void setup()
   Serial.print("Heap free memory (in bytes)= ");
   Serial.println(ESP.getFreeHeap());
   Serial.println(F("Setup complete."));
+  Serial.println(F("Loop active. Waiting for browser action."));
   blinkLED(LEDPIN, 15, 1000); // blink LED to show setup is complete, also give settle time to LMP91000
 }
 
 void loop()
 {
+  if (Sweep_Mode != last_logged_sweep_mode)
+  {
+    Serial.printf("Action: mode changed from %s to %s\n",
+                  sweepModeName(last_logged_sweep_mode),
+                  sweepModeName(Sweep_Mode));
+    last_logged_sweep_mode = Sweep_Mode;
+  }
+
+  if (millis() - last_loop_activity_log_ms >= 5000)
+  {
+    Serial.printf("Loop active: uptime_ms=%lu mode=%s\n",
+                  millis(),
+                  sweepModeName(Sweep_Mode));
+    last_loop_activity_log_ms = millis();
+  }
 
   //will hold the code here until a character is sent over the Serial port
   //this ensures the experiment will only run when initiated
