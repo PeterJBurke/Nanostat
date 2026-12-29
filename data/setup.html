@@ -91,7 +91,7 @@
   <!-- <div class="container mybox2"> -->
   <div class="container">
 
-    <form action="/actionpage.html" method="POST" enctype="application/json">
+    <form action="/actionpage.html" method="POST" enctype="application/x-www-form-urlencoded">
 
       <!-- <div class="form-box ms-5 ms-md-0-button">
           
@@ -135,14 +135,14 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">TIA gain</label>
             <select class="form-control p-0 border border-secondary" name="sweep_param_lmpGain" id="lmpGain_id">
-              <option value=7>350 kOhm</option>
-              <option value=6>120 kOhm</option>
-              <option value=5>35 kOhm</option>
-              <option value=4>14 kOhm</option>
-              <option value=3>7 kOhm</option>
-              <option value=2>3.5 kOhm</option>
-              <option value=1>2.75 kOhm</option>
-              <option value=0>External resistor</option>
+              <option value=7 %TIA_GAIN_7%>350 kOhm</option>
+              <option value=6 %TIA_GAIN_6%>120 kOhm</option>
+              <option value=5 %TIA_GAIN_5%>35 kOhm</option>
+              <option value=4 %TIA_GAIN_4%>14 kOhm</option>
+              <option value=3 %TIA_GAIN_3%>7 kOhm</option>
+              <option value=2 %TIA_GAIN_2%>3.5 kOhm</option>
+              <option value=1 %TIA_GAIN_1%>2.75 kOhm</option>
+              <option value=0 %TIA_GAIN_0%>External resistor</option>
             </select>
           </div>
         </div>
@@ -151,12 +151,12 @@
         <div class="div mybox6">
           <div class="form-check form-check-inline">
             <input class="form-check-input p-0 border border-secondary" type="radio"  name="sweep_param_setToZero"
-              id="setToZero_id" value="true" checked>
+              id="setToZero_id" value="true" %SET_TO_ZERO_TRUE%>
             <label class="form-check-label" for="setToZero_id">Zero at end.</label>
           </div>
           <div class="form-check form-check-inline">
             <input class="form-check-input p-0 border border-secondary" type="radio"  name="sweep_param_setToZero"
-              id="setToZero_id" value="false">
+              id="setToZero_id" value="false" %SET_TO_ZERO_FALSE%>
             <label class="form-check-label" for="setToZero_id">Not 0 at end.</label>
           </div>
         </div>
@@ -173,7 +173,7 @@
             <!-- <div class="form-box ms-5 ms-md-0  d-flex justify-content-center text-center"> -->
             <label class="form-label mb-0   ">Start voltage (mV)</label>
             <input type="number" class="  form-control p-0 border border-secondary" name="sweep_param_startV_SWV"
-              id="sweep_param_startV_SWV_id" value=-200 min=-600 max=600>
+              id="sweep_param_startV_SWV_id" value=%sweep_param_startV_SWV% min=-600 max=600>
           </div>
         </div>
 
@@ -182,7 +182,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">End voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_endV_SWV"
-              id="sweep_param_endV_SWV_id" value=200 min=-600 max=600>
+              id="sweep_param_endV_SWV_id" value=%sweep_param_endV_SWV% min=-600 max=600>
           </div>
         </div>
 
@@ -191,7 +191,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Pulse ampl. (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_pulseAmp_SWV"
-              id="sweep_param_pulseAmp_SWV_id" value=20 min=1 max=200>
+              id="sweep_param_pulseAmp_SWV_id" value=%sweep_param_pulseAmp_SWV% min=1 max=200>
           </div>
         </div>
 
@@ -200,7 +200,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Step voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_stepV_SWV"
-              id="sweep_param_stepV_SWV_id" value=5 min=1 max=1000>
+              id="sweep_param_stepV_SWV_id" value=%sweep_param_stepV_SWV% min=1 max=1000>
           </div>
         </div>
 
@@ -208,7 +208,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Frequency (Hz)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_freq_SWV"
-              id="sweep_param_freq_SWV_id" value=10 min=1 max=100000>
+              id="sweep_param_freq_SWV_id" value=%sweep_param_freq_SWV% min=1 max=100000>
           </div>
         </div>
 
@@ -225,7 +225,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0"># cycles</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_cycles_CV"
-              id="sweep_param_startV_CV_id" value=3 min=1>
+              id="sweep_param_startV_CV_id" value=%sweep_param_cycles_CV% min=1>
           </div>
         </div>
 
@@ -233,7 +233,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Start voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_startV_CV"
-              id="sweep_param_startV_CV_id" value=0 min=-600 max=600>
+              id="sweep_param_startV_CV_id" value=%sweep_param_startV_CV% min=-600 max=600>
           </div>
         </div>
 
@@ -241,7 +241,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">End voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_endV_CV"
-              id="sweep_param_endV_CV_id" value=0 min=-600 max=600>
+              id="sweep_param_endV_CV_id" value=%sweep_param_endV_CV% min=-600 max=600>
           </div>
         </div>
 
@@ -249,7 +249,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Max. voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_vertex1_CV"
-              id="sweep_param_vertex1_CV_id" value=100 min=-600 max=600>
+              id="sweep_param_vertex1_CV_id" value=%sweep_param_vertex1_CV% min=-600 max=600>
           </div>
         </div>
 
@@ -257,7 +257,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Min. voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_vertex2_CV"
-              id="sweep_param_vertex1_CV_id" value=-100 min=-600 max=600>
+              id="sweep_param_vertex1_CV_id" value=%sweep_param_vertex2_CV% min=-600 max=600>
           </div>
         </div>
 
@@ -265,7 +265,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Step voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_stepV_CV"
-              id="sweep_param_stepV_CV_id" value=5 min=1 max=100>
+              id="sweep_param_stepV_CV_id" value=%sweep_param_stepV_CV% min=1 max=100>
           </div>
         </div>
 
@@ -273,7 +273,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Scan rate (mV/s)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_rate_CV"
-              id="sweep_param_rate_CV_id" value=100 min=1 max=10000>
+              id="sweep_param_rate_CV_id" value=%sweep_param_rate_CV% min=1 max=10000>
           </div>
         </div>
 
@@ -298,7 +298,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Start voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_startV_IV"
-              id="sweep_param_startV_IV_id" value=-200 min=-600 max=600>
+              id="sweep_param_startV_IV_id" value=%sweep_param_startV_IV% min=-600 max=600>
           </div>
         </div>
 
@@ -307,7 +307,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">End voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_endV_IV"
-              id="sweep_param_endV_IV_id" value=200 min=-600 max=600>
+              id="sweep_param_endV_IV_id" value=%sweep_param_endV_IV% min=-600 max=600>
           </div>
         </div>
 
@@ -316,7 +316,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Delay time (ms)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_delayTime_ms_IV"
-              id="sweep_param_delayTime_ms_IV_id" value=50 min=1 max=1000000>
+              id="sweep_param_delayTime_ms_IV_id" value=%sweep_param_delayTime_ms_IV% min=1 max=1000000>
           </div>
         </div>
 
@@ -324,7 +324,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0"># of points</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_numPoints_IV"
-              id="sweep_param_numPoints_IV_id" value=701 min=1 max=6000>
+              id="sweep_param_numPoints_IV_id" value=%sweep_param_numPoints_IV% min=1 max=6000>
           </div>
         </div>
         <!-- NOISE -->
@@ -338,7 +338,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Bias voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_biasV_noisetest"
-              id="sweep_param_biasV_noisetest_id" value=100 min=-600 max=600>
+              id="sweep_param_biasV_noisetest_id" value=%sweep_param_biasV_noisetest% min=-600 max=600>
           </div>
         </div>
 
@@ -346,7 +346,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0"># of points</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_numPoints_noisetest"
-              id="sweep_param_numPoints_noisetest_id" value=100 min=1 max=100000>
+              id="sweep_param_numPoints_noisetest_id" value=%sweep_param_numPoints_noisetest% min=1 max=100000>
           </div>
         </div>
 
@@ -354,7 +354,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Delay time (ms)</label>
             <input type="number" class="form-control p-0 border border-secondary"
-              name="sweep_param_delayTime_ms_noisetest" id="sweep_param_delayTime_ms_noisetest_id" value=50 min=1
+              name="sweep_param_delayTime_ms_noisetest" id="sweep_param_delayTime_ms_noisetest_id" value=%NOISE_DELAY% min=1
               max=1000000>
           </div>
         </div>
@@ -384,7 +384,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Start voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_startV_NPV"
-              id="sweep_param_startV_NPV_id" value=-200 min=-600 max=600>
+              id="sweep_param_startV_NPV_id" value=%sweep_param_startV_NPV% min=-600 max=600>
           </div>
         </div>
 
@@ -394,7 +394,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Pulse amp. (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_pulseAmp_NPV"
-              id="sweep_param_pulseAmp_NPV_id" value=20 min=1 max=1000>
+              id="sweep_param_pulseAmp_NPV_id" value=%sweep_param_pulseAmp_NPV% min=1 max=1000>
           </div>
         </div>
 
@@ -404,7 +404,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Pulse width (ms)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_width_NPV"
-              id="sweep_param_width_NPV_id" value=50 min=1 max=1000>
+              id="sweep_param_width_NPV_id" value=%sweep_param_width_NPV% min=1 max=1000>
           </div>
         </div>
 
@@ -413,7 +413,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">End voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_endV_NPV"
-              id="sweep_param_endV_NPV_id" value=200 min=-600 max=600>
+              id="sweep_param_endV_NPV_id" value=%sweep_param_endV_NPV% min=-600 max=600>
           </div>
         </div>
 
@@ -424,7 +424,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Pulse period (ms)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_period_NPV"
-              id="sweep_param_period_NPV_id" value=200 min=1 max=1000>
+              id="sweep_param_period_NPV_id" value=%sweep_param_period_NPV% min=1 max=1000>
           </div>
         </div>
 
@@ -433,7 +433,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Quiet time (ms)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_quietTime_NPV"
-              id="sweep_param_quietTime_NPV_id" value=1000 min=1 max=100000>
+              id="sweep_param_quietTime_NPV_id" value=%sweep_param_quietTime_NPV% min=1 max=100000>
           </div>
         </div>
 
@@ -453,7 +453,7 @@
     <div class="form-box ms-5 ms-md-0">
       <label class="form-label mb-0">Start voltage (mV)</label>
       <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_startV_DPV"
-        id="sweep_param_startV_DPV_id" value=-200 min=-600 max=600>
+        id="sweep_param_startV_DPV_id" value=%sweep_param_startV_DPV% min=-600 max=600>
     </div>
   </div>
 
@@ -463,7 +463,7 @@
     <div class="form-box ms-5 ms-md-0">
       <label class="form-label mb-0">Pulse amp. (mV)</label>
       <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_pulseAmp_DPV"
-        id="sweep_param_pulseAmp_DPV_id" value=20 min=1 max=1000>
+        id="sweep_param_pulseAmp_DPV_id" value=%sweep_param_pulseAmp_DPV% min=1 max=1000>
     </div>
   </div>
 
@@ -471,7 +471,7 @@
     <div class="form-box ms-5 ms-md-0">
       <label class="form-label mb-0">Pulse step. (mV)</label>
       <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_pulseStep_DPV"
-        id="sweep_param_pulseStep_DPV_id" value=20 min=1 max=1000>
+        id="sweep_param_pulseStep_DPV_id" value=%sweep_param_pulseStep_DPV% min=1 max=1000>
     </div>
   </div>
 
@@ -480,7 +480,7 @@
     <div class="form-box ms-5 ms-md-0">
       <label class="form-label mb-0">Pulse width (ms)</label>
       <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_width_DPV"
-        id="sweep_param_width_DPV_id" value=50 min=1 max=1000>
+        id="sweep_param_width_DPV_id" value=%sweep_param_width_DPV% min=1 max=1000>
     </div>
   </div>
 
@@ -489,7 +489,7 @@
     <div class="form-box ms-5 ms-md-0">
       <label class="form-label mb-0">End voltage (mV)</label>
       <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_endV_DPV"
-        id="sweep_param_endV_DPV_id" value=200 min=-600 max=600>
+        id="sweep_param_endV_DPV_id" value=%sweep_param_endV_DPV% min=-600 max=600>
     </div>
   </div>
 
@@ -500,7 +500,7 @@
     <div class="form-box ms-5 ms-md-0">
       <label class="form-label mb-0">Pulse period (ms)</label>
       <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_period_DPV"
-        id="sweep_param_period_DPV_id" value=200 min=1 max=1000>
+        id="sweep_param_period_DPV_id" value=%sweep_param_period_DPV% min=1 max=1000>
     </div>
   </div>
 
@@ -509,7 +509,7 @@
     <div class="form-box ms-5 ms-md-0">
       <label class="form-label mb-0">Quiet time (ms)</label>
       <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_quietTime_DPV"
-        id="sweep_param_quietTime_DPV_id" value=1000 min=1 max=100000>
+        id="sweep_param_quietTime_DPV_id" value=%sweep_param_quietTime_DPV% min=1 max=100000>
     </div>
   </div>
 
@@ -526,7 +526,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Delay time (ms)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_delayTime_ms_CAL"
-              id="sweep_param_delayTime_ms_CAL_id" value=50 min=1 max=1000000>
+              id="sweep_param_delayTime_ms_CAL_id" value=%sweep_param_delayTime_ms_CAL% min=1 max=1000000>
           </div>
         </div>
 
@@ -548,7 +548,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Initial voltage (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_pre_stepV_CA"
-              id="sweep_param_pre_stepV_CA_id" value=50 min=1 max=1000>
+              id="sweep_param_pre_stepV_CA_id" value=%sweep_param_pre_stepV_CA% min=1 max=1000>
           </div>
         </div>
 
@@ -557,7 +557,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">Quiet time (ms)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_quietTime_CA"
-              id="sweep_param_quietTime_CA_id" value=2000 min=1 max=100000>
+              id="sweep_param_quietTime_CA_id" value=%sweep_param_quietTime_CA% min=1 max=100000>
           </div>
         </div>
 
@@ -568,7 +568,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">1st step volt. (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_V1_CA"
-              id="sweep_param_V1_CA_id" value=50 min=-600 max=600>
+              id="sweep_param_V1_CA_id" value=%sweep_param_V1_CA% min=-600 max=600>
           </div>
         </div>
 
@@ -579,7 +579,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">1st step time (mS)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_t1_CA"
-              id="sweep_param_t1_CA_id" value=2000 min=1 max=100000>
+              id="sweep_param_t1_CA_id" value=%sweep_param_t1_CA% min=1 max=100000>
           </div>
         </div>
 
@@ -587,7 +587,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">2nd step volt. (mV)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_V2_CA"
-              id="sweep_param_V2_CA_id" value=50 min=-600 max=600>
+              id="sweep_param_V2_CA_id" value=%sweep_param_V2_CA% min=-600 max=600>
           </div>
         </div>
 
@@ -596,7 +596,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0">2nd step time (ms)</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_t2_CA"
-              id="sweep_param_t2_CA_id" value=2000 min=1 max=100000>
+              id="sweep_param_t2_CA_id" value=%sweep_param_t2_CA% min=1 max=100000>
           </div>
         </div>
 
@@ -606,7 +606,7 @@
           <div class="form-box ms-5 ms-md-0">
             <label class="form-label mb-0"># of samples per step</label>
             <input type="number" class="form-control p-0 border border-secondary" name="sweep_param_samples_CA"
-              id="sweep_param_samples_CA_id" value=100 min=1 max=1666>
+              id="sweep_param_samples_CA_id" value=%sweep_param_samples_CA% min=1 max=1666>
           </div>
         </div>
 
@@ -693,7 +693,6 @@
   <footer class="container text-center  fs-6 fw-lighter pt-3 fst-italic">
     <p>NanoStat Firmware Rev. 1.0 @ BurkeLab 2024</p>
   </footer>
-
 
   <!-- Bootstrap JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
